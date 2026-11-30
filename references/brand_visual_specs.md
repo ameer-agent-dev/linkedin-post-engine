@@ -41,7 +41,7 @@ When a user specifies custom hex colors in `references/user_profile.md`, map the
 - **7-Icon Signature Motif**: Uniform square-bounded white vector icons representing a 7-stage engineering loop: `Idea`, `Brief`, `Workflow`, `Skills`, `MCP`, `Audit`, `Live` (adapt node labels to match the post topic).
 - **Illustrator Alignment**: Every icon occupies an identical square bounding box, identical center-to-center spacing, and equal left/right gaps around crisp `#F0FAFF` arrows with subtle `#06B6D4` under-glow.
 - **Safe Margins**: Maintain at least 8% outer margin on all four edges so LinkedIn feed crops never clip headlines or dot matrices.
-- **Recommended Export Dimensions**: Default `1200 x 1200 px` (square feed card), or `1080 x 1350 px` (4:5 vertical feed card when requested). When Variation 2 is rendered via optional sibling skill `linkedin-visual-studio` `metric-card`, verify it at `1080 x 1080 px` (`--expected-width 1080 --expected-height 1080`, not `1200x1200`).
+- **Recommended Export Dimensions**: Default `1200 x 1200 px` (square feed card), or `1080 x 1350 px` (4:5 vertical feed card when requested). When Variation 2 is rendered via optional sibling skill `linkedin-visual-studio` `metric-card`, use `1080 x 1080 px` (not `1200x1200`).
 
 ## Mandatory 3 Visual Variation Blueprints
 
@@ -66,13 +66,13 @@ Default to **Mode A**; switch to **Mode B** only when the user asks for light bu
 - **Mode A (Default Technical / Founder Tone, Candid DSLR Builder Portrait)**: Natural 35mm DSLR studio/workspace portrait of a technical builder wearing a Warm Off White Cream (`#E8E4DC`) textured overshirt or sweater against a moody Deep Obsidian (`#070B12`) workspace backdrop with subtle cool slate cyan (`#8AB8C8`) rim lighting and shallow depth of field. Clean, authentic, zero text overlay clutter.
 - **Mode B (Humor / Contrarian Override, Whiteboard or MS Paint Humor Variant)**: Deliberately crisp, high-contrast hand-drawn dark-slate whiteboard or deadpan MS Paint-style 2-panel comparison diagram mocking an everyday automation pain point (such as "asking the LLM nicely" vs "exit 1 python linter"), accented with `#22D3EE` cyan marker strokes and `#E8E4DC` chalk-cream lines so it stays cohesive with the brand while landing the joke.
 
-## Cross-LLM Portability Fallback
+## Cross-LLM Portability & Honest C2PA Guidance
 
-When `linkedin-post-engine` runs in an environment without an image-generation tool (such as standard Claude or ChatGPT chat without image gen):
+When `linkedin-post-engine` runs across different LLM environments:
 
-1. **Shell available (no image gen)**: Render Variations 1 and 2 programmatically via optional sibling skill `linkedin-visual-studio` using the self-contained hex tokens and layout geometry above, then verify both PNGs with `scripts/verify_no_c2pa.py` (`c2pa=False`). When Variation 2 is rendered via `linkedin-visual-studio` `metric-card`, verify it at `--expected-width 1080 --expected-height 1080` (not `1200x1200`). Deliver Variation 3 as a clean ready-to-run image prompt labeled `(c2pa=n/a, prompt only)`.
-2. **No image gen and no shell**: Deliver all unrenderable variations as clean ready-to-run prompts labeled `(c2pa=n/a, prompt only)`.
-3. **Strict honesty rule**: Never print `(c2pa=False)` for a variation that was not actually rendered as an image file and verified by `scripts/verify_no_c2pa.py`.
+1. **Native image generation available (e.g., Gemini Chat)**: Generate all 3 visuals immediately locked to the active palette and label each `(c2pa=unverified in Gemini Chat; strip metadata locally before LinkedIn upload)`.
+2. **No image generation available**: Deliver all unrenderable variations as clean ready-to-run prompts labeled `(c2pa=n/a, prompt only)` (or use optional sibling skill `linkedin-visual-studio` to output pure HTML/SVG artboards).
+3. **Strict honesty rule**: Never falsely print `(c2pa=False)` when no local verification occurred.
 
 ## Negative Visual Constraints
 
@@ -82,28 +82,11 @@ Never include any of the following in any generated visual:
 - Third-party vendor or tool logos (no n8n, OpenAI, Anthropic, GitHub, or Docker logos on hero graphics).
 - Neon AI cliches (glowing blue brains, sci-fi humanoid robots, holographic floating HUDs, green matrix rain, or purple-pink cyberpunk gradients).
 - Tiny unreadable body paragraphs inside feed images (keep on-image copy to headline plus short labels).
-- C2PA Content Credentials or JUMB metadata chunks in exported files.
+- Unstripped C2PA Content Credentials or JUMB metadata chunks when uploading AI-generated images to LinkedIn.
 
-## Clean Export and Zero C2PA Verification
+## Clean Export and C2PA Metadata Guidance
 
 AI image generators often embed C2PA / JUMBF metadata chunks (`caBX`, `jumb`, `c2pa`), which trigger LinkedIn's visible `CR` (Content Credentials) badge on feed images.
 
-Always inspect every rendered PNG/JPEG/PDF before delivery (optionally passing `--expected-width` and `--expected-height` to confirm exact feed dimensions; exit code `3` indicates a dimension or page-count mismatch):
-
-```bash
-python3 scripts/verify_no_c2pa.py --expected-width 1200 --expected-height 1200 variation_1.png variation_2.png variation_3.png
-```
-
-When Variation 2 is rendered via optional sibling skill `linkedin-visual-studio` `metric-card`, verify it separately at `1080 x 1080 px` (not `1200x1200`):
-
-```bash
-python3 scripts/verify_no_c2pa.py --expected-width 1080 --expected-height 1080 variation_2.png
-```
-
-If any file outputs `c2pa=True` (exit code `1`), strip metadata cleanly and re-verify:
-
-```bash
-python3 scripts/verify_no_c2pa.py --strip variation_1.png variation_2.png variation_3.png
-```
-
-Deliver rendered images only when every rendered file confirms `c2pa=False`.
+- If you generate raster PNGs inside a chat interface (such as Gemini Chat), label them `(c2pa=unverified in Gemini Chat; strip metadata locally before LinkedIn upload)` and re-save or strip metadata locally before uploading to LinkedIn.
+- If you export pure HTML/SVG artboards via `linkedin-visual-studio` and print to PDF locally, no AI-generator C2PA chunks are added.

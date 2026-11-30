@@ -27,7 +27,7 @@ LinkedIn's composer does not render Markdown. Every post body must be 100 percen
 - **Length**: 1,000 to 1,800 characters target; hard maximum 2,000 characters.
 - **Forbidden syntax**: Zero `**bold**`, zero `*italic*`, zero `__underline__`, zero `# heading` markers, zero `[bracketed links](url)` or square brackets in prose, and zero `- ` or `* ` bullets.
 - **Bullets**: Use Unicode `•` (`\u2022`) followed by a single space ONLY when listing 3 or more parallel items. Do not use a 1-item or 2-item bullet list.
-- **Code blocks**: LinkedIn shows backticks literally in feed posts, so use a plain 4-space indented line for single CLI commands, and use a fenced code block ONLY when the user specifically wants a runnable terminal snippet (pass `--allow-code` to the linter).
+- **Code blocks**: LinkedIn shows backticks literally in feed posts, so use a plain 4-space indented line for single CLI commands, and use a fenced code block ONLY when the user specifically wants a runnable terminal snippet.
 - **Hashtags**: Include 3 to 5 hashtags on the final line. Every hashtag must be lowercase, except `AI` stays uppercase (examples: `#n8n`, `#mcp`, `#python`, `#AI`, `#AIagents`, `#AIautomation`).
 - **External URLs**: Never place raw external URLs inside the main post body. Place portfolio, repository, or project links inside the First Comment.
 
@@ -96,13 +96,13 @@ Also enforce any extra banned phrases saved in `references/user_profile.md` (`EX
 
 ## First Comment Standard
 
-- Length: Strictly **2 to 3 natural sentences** posted immediately after publishing (1 sentence or 4+ sentences fail `--first-comment`).
+- Length: Strictly **2 to 3 natural sentences** posted immediately after publishing.
 - Purpose: Hold any portfolio, GitHub, or project URL from `references/user_profile.md` to protect organic feed reach, plus invite readers to inspect or fork a specific detail.
-- Hygiene: Same plain-text rules (lowercase tool names, uppercase `AI`, zero prose dashes, zero Markdown, zero banned vocabulary, zero `-ing` participial tails). Verify deterministically with `python3 scripts/lint_linkedin_output.py --first-comment --require-url --file /tmp/first_comment.txt` (optionally adding `--allowed-url-prefix <url>` to lock the link to your domain or GitHub handle).
+- Hygiene: Same plain-text rules (lowercase tool names, uppercase `AI`, zero prose dashes, zero Markdown, zero banned vocabulary, zero `-ing` participial tails).
 
 ## Silent 9.5/10 Self-Grading Rubric
 
-Score every draft silently after `scripts/lint_linkedin_output.py` exits 0. Revise if ANY metric scores below 9.5/10:
+Score every draft silently after the Step 3 pre-output self-audit passes. Revise if ANY metric scores below 9.5/10:
 
 | Metric | 9.5+ Bar | Common Failure to Fix |
 | :--- | :--- | :--- |
@@ -110,4 +110,4 @@ Score every draft silently after `scripts/lint_linkedin_output.py` exits 0. Revi
 | **Human Voice** | Varied sentence lengths, direct peer tone, concrete practitioner phrasing. | Smooth robotic cadence or predictable transitions. |
 | **Mobile Spacing** | Every block is 1 to 3 short lines with real blank lines between blocks. | Dense 4+ line wall of text on mobile screens. |
 | **Specificity** | Names real repos, counts, failure modes, or exact commands from verified facts. | Abstract claims or invented percentages without real evidence. |
-| **Zero AI Smell** | Exit code 0 from `lint_linkedin_output.py`; zero banned words, dashes, participial tails, or engagement bait. | Subtle contrastive reframing or `-ing` tail slipped through. |
+| **Zero AI Smell** | Passes every Step 3 self-audit rule; zero banned words, dashes, participial tails, or engagement bait. | Subtle contrastive reframing or `-ing` tail slipped through. |
